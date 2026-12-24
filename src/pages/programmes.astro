@@ -1,6 +1,56 @@
 ---
 import Base from '../layouts/Base.astro';
+import Finder from '../components/programmes/Finder';
+import { copy } from '../data/copy';
+import { programmes } from '../data/site';
+const text = copy.programmes;
+const find = (id: string) => {
+  const p = programmes.find((x) => x.id === id);
+  if (!p?.action) throw new Error(`Programme "${id}" needs an action for the pitch section`);
+  return { ...p, action: p.action };
+};
+const startup = find('startup');
+const blueprint = find('blueprint');
+const nutrients = find('nutrients');
 ---
 <Base title="Programmes | InteractUp" description="Speaking practice, live projects, startup groups and peer circles from InteractUp. Start from what is in your way.">
-  <section class="band"><h1>What is in your way?</h1></section>
+  <noscript><style is:inline>.picker, .needs-script { display: none !important; }</style></noscript>
+  <section class="band finder-band">
+    <h1 id="programmes-title">{text.title}</h1>
+    <p class="lead needs-script">{text.lead}</p>
+    <div class="finder-wrap"><Finder client:load all={text.all} /></div>
+  </section>
+
+  <section class="band rule-top" id="pitch" aria-labelledby="pitch-title">
+    <h2 class="pitch-title" id="pitch-title">{text.founderTitle}</h2>
+    <div class="pitch-main">
+      <p class="pitch-body">{text.founderBody}</p>
+      <p class="pitch-actions">
+        <a class="button" href={startup.action.href}>{startup.action.label}<span class="visually-hidden">: {startup.name}</span></a>
+        <a class="pitch-link" href={blueprint.action.href}>{blueprint.action.label}<span class="visually-hidden">: {blueprint.name}</span></a>
+      </p>
+    </div>
+    <div class="pitch-learn">
+      <h3>{nutrients.name}</h3>
+      <p>{nutrients.what} {nutrients.detail}</p>
+      <a class="pitch-link" href={nutrients.action.href}>{nutrients.action.label}<span class="visually-hidden">: {nutrients.name}</span></a>
+    </div>
+  </section>
 </Base>
+<style>
+  .finder-band { padding-top: clamp(2rem, 5vw, 4rem); }
+  .lead { margin-top: 0.75rem; font-size: 1.25rem; }
+  .finder-wrap { margin-top: clamp(1.5rem, 3.5vw, 3rem); }
+  .pitch-title { font-size: clamp(2.25rem, 5.5vw, 4.5rem); font-stretch: 86%; }
+  .pitch-main { margin-top: 1.25rem; }
+  .pitch-body { font-size: 1.3125rem; }
+  .pitch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; margin-top: 1.5rem; }
+  .pitch-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .pitch-learn { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  .pitch-learn p { margin-top: 0.4rem; }
+  @media (min-width: 800px) {
+    .pitch-title { grid-column: 1 / span 9; }
+    .pitch-main { grid-column: 1 / span 6; }
+    .pitch-learn { grid-column: 8 / span 5; margin-top: 1.25rem; padding-top: 0; border-top: 0; }
+  }
+</style>
