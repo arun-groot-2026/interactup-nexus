@@ -26,7 +26,7 @@ const here = Astro.url.pathname.replace(/\/?$/, '/');
   .join { margin-left: auto; font-weight: 600; }
   @media (max-width: 640px) {
     .site-header { flex-wrap: wrap; padding-bottom: 0.25rem; row-gap: 0; }
-    nav { order: 3; width: 100%; justify-content: space-between; }
+    nav { order: 3; width: 100%; flex-wrap: wrap; justify-content: space-between; }
     .join { font-size: 0.95rem; }
   }
 </style>
