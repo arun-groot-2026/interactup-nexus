@@ -97,8 +97,8 @@ export function drawPerson(c: CanvasRenderingContext2D, p: Person, s: Stance) {
     limb([[x0, y0], e, w], armW, top);
     if (!back && near && p.pose === 'bill') { // a dinner bill of worrying length
       const curl = Math.sin(s.phase) * walk * h * 0.015;
-      blob([[w[0] - h * 0.03, w[1] - h * 0.03], [w[0] + h * 0.03, w[1] - h * 0.03], [w[0] + h * 0.03 + curl, w[1] + h * 0.2], [w[0] - h * 0.03 + curl, w[1] + h * 0.215]], WHITE, false);
-      for (let i = 1; i < 5; i++) pen([[w[0] - h * 0.016, w[1] + i * h * 0.038], [w[0] + h * (i % 2 ? 0.016 : 0.004), w[1] + i * h * 0.038]], line * 0.7);
+      blob([[w[0] - h * 0.042, w[1] - h * 0.05], [w[0] + h * 0.042, w[1] - h * 0.05], [w[0] + h * 0.042 + curl, w[1] + h * 0.26], [w[0] - h * 0.042 + curl, w[1] + h * 0.275]], WHITE, false);
+      for (let i = 0; i < 6; i++) pen([[w[0] - h * 0.024, w[1] + i * h * 0.038], [w[0] + h * (i % 2 ? 0.024 : 0.004), w[1] + i * h * 0.038]], line * 0.7);
     }
     if (halo) return;
     c.fillStyle = WHITE; c.strokeStyle = INK; c.lineWidth = line; c.beginPath(); c.arc(w[0], w[1], h * 0.023, 0, 7); c.fill(); c.stroke();
@@ -173,7 +173,7 @@ export function drawPerson(c: CanvasRenderingContext2D, p: Person, s: Stance) {
         else { const curve = p.stubborn ? -0.16 : [0.16, 0, -0.08, 0.12][p.mouth]; c.strokeStyle = INK; c.lineWidth = line; c.beginPath(); c.moveTo(mx - m, my - curve * r); c.quadraticCurveTo(mx, my + curve * r * 2, mx + m, my - curve * r); c.stroke(); }
       }
     }
-    if (p.hair === 'bald') { if (back) pen([[hx - r * 0.5, hy + r * 0.4], [hx + r * 0.5, hy + r * 0.4]], line * 1.6); else pen([[hx + q * 2.4, hy - r * 0.1], [hx + q * 2.9, hy + r * 0.2]], line * 1.4); return; }
+    if (p.hair === 'bald') { if (back) pen([[hx - r * 0.5, hy + r * 0.4], [hx + r * 0.5, hy + r * 0.4]], line * 1.6); else for (const o of [-1, 1]) if (o * X < 0.4) pen([[hx + o * r * 0.86 + q, hy - r * 0.3], [hx + o * r * 0.92 + q, hy + r * 0.12]], line * 1.8); return; }
     if (back) { blob(ring(hx, hy, r * 1.04), p.hair === 'turban' ? GREY : p.hair === 'scarf' ? SLATE : INK); return; }
     if (p.hair === 'turban') {
       blob([[hx - r * 1.15, hy - r * 0.25], [hx - r * 1.05, hy - r * 1.15], [hx, hy - r * 1.75], [hx + r * 1.05, hy - r * 1.15], [hx + r * 1.15, hy - r * 0.25], [hx + X * r * 0.3, hy - r * 0.7]], GREY);

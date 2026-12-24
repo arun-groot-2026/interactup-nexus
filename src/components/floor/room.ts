@@ -17,7 +17,7 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
   const notice = new Float32Array(people.length);
   const greet = new Float32Array(people.length);
   const at = people.map(() => ({ x: 0, y: 0, h: 0 }));
-  let w = 0, h = 0, portrait = false, size = 80;
+  let w = 0, h = 0, portrait = false, size = 80, ratio = 1;
   let t = 0, target = 0, way = 1;
   let grudge = 0, grudgeTo = 0;
   let pointer: { x: number; y: number } | null = null;
@@ -25,7 +25,7 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
 
   const lineShift = (y: number) => (0.5 - y / h) * Math.min(46, w * 0.03);
   const project = (u: number, v: number) => {
-    if (portrait) return { x: w * (0.055 + v * 0.89), y: h * 0.5 + size * 0.3 + u * (h * 0.5 - size * (u < 0 ? -0.0 : 0.42)) + (u < 0 ? -u * size * 0.75 : 0) };
+    if (portrait) return { x: w * (0.055 + v * 0.89), y: h * 0.5 + size * 0.3 + u * (h * 0.5 - size * (u < 0 ? 0.75 : 0.66)) };
     const y = size * 1.02 + v * (h - size * 1.02 - 46);
     return { x: w / 2 + lineShift(y) + u * w * 0.478 * (0.87 + 0.13 * (y / h)), y };
   };
@@ -68,7 +68,7 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
     w = box.width; h = box.height;
     portrait = w < 700 && h > w * 0.7;
     size = portrait ? clamp(h * 0.135, 40, 62) : clamp(Math.min(h * 0.2, w * 0.085), 40, 112);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = ratio = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     paintFloor(dpr);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -81,6 +81,22 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
     const a = p.keys[0], du = 0.37, dv = -0.04, q = clamp((grudge - 0.14) / 0.86);
     const going = q > 0 && q < 1 && grudge !== grudgeTo;
     return { u: a.u + du * q, v: a.v + dv * q, du: going ? Math.sign(grudgeTo - grudge) : 0, dv: 0, walk: going ? Math.min(1, q * 7, (1 - q) * 7) : 0, dist: Math.sign(grudgeTo - grudge) * q * du, dither: 0 };
+  };
+
+  // Most of the room is standing still, so each standing person is drawn once and reused until they turn.
+  const cutouts = people.map(() => ({ key: '', art: document.createElement('canvas') }));
+  const stand = (i: number, x: number, y: number, H: number, dx: number, headX: number) => {
+    const cut = cutouts[i], turn = Math.round(dx * 10) / 10, look = Math.round(headX * 6) / 6;
+    const W = Math.ceil(H * 0.8), T = Math.ceil(H * 1.2), foot = Math.ceil(H * 0.08);
+    const key = `${H.toFixed(1)} ${turn} ${look} ${ratio}`;
+    if (cut.key !== key) {
+      cut.key = key;
+      cut.art.width = W * ratio; cut.art.height = (T + foot) * ratio;
+      const g = cut.art.getContext('2d')!;
+      g.scale(ratio, ratio);
+      drawPerson(g, people[i], { x: W / 2, y: T, h: H, dx: turn, dy: 1 - Math.abs(turn) * 0.7, headX: look, headY: 1, phase: 0, walk: 0, boil: 0, wave: 0, raise: 0 });
+    }
+    c.drawImage(cut.art, x - W / 2, y - T, W, T + foot);
   };
 
   const draw = () => {
@@ -117,6 +133,7 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
       // Offended first, then on the move.
       if (p.stubborn && grudge > 0 && grudge < 0.14) headX = Math.sin(grudge * 90) * 0.8;
       const hop = greet[i] > 0.55 ? Math.abs(Math.sin(greet[i] * 14)) * (greet[i] - 0.55) * H * 0.3 : 0;
+      if (k === 0 && n === 0 && !greet[i] && headY >= 0) { stand(i, s.x, s.y, H, dx, headX); continue; }
       drawPerson(c, p, {
         x: s.x, y: s.y - hop, h: H, dx, dy, headX, headY, walk: k, boil, raise: n, wave: greet[i],
         phase: q.dist * (portrait ? h * 0.42 : w * 0.45) * reverse / (H * 0.155 * p.stride) + p.gazeLag * 6,

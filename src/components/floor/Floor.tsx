@@ -67,10 +67,10 @@ export default function Floor() {
           );
         })}
         <p className="floor-end" aria-hidden="true" hidden={step !== LAST}>{end}</p>
-        <ol className="floor-list">
-          {points.map((a, i) => <li key={a.text} data-now={step === i + 1}><strong>{names[a.side]}:</strong> {a.text}</li>)}
-          <li className="floor-last" data-now={step === LAST}>{end}</li>
-        </ol>
+        <div className="floor-list">
+          <ol>{points.map((a, i) => <li key={a.text} data-now={step === i + 1}><strong>{names[a.side]}:</strong> {a.text}</li>)}</ol>
+          <p data-now={step === LAST}>{end}</p>
+        </div>
         <div className="floor-room" aria-hidden="true"><canvas ref={canvas} /></div>
         <div className="floor-steps" role="group" aria-label="Arguments">
           {points.map((a, i) => (

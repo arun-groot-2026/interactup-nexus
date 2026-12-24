@@ -102,7 +102,7 @@ export function makeCrowd(seed = 24): Person[] {
       const dest = -side[p.id] as Side;
       const open = spots[dest].map((s, n) => ({ s, n })).filter(({ n }) => !free.has(`${dest}:${n}`))
         .sort((a, b) => Math.hypot(a.s.u - from.u, a.s.v - from.v) - Math.hypot(b.s.u - from.u, b.s.v - from.v));
-      const { s, n } = open[Math.floor(r() * Math.min(9, open.length))];
+      const { s, n } = open[Math.floor(r() * Math.min(16, open.length))];
       free.add(`${dest}:${n}`); taken.add(`${dest}:${n}`); taken.delete(`${side[p.id]}:${seat[p.id]}`);
       seat[p.id] = n; side[p.id] = dest;
       const start = k + Math.min(0.42, 0.03 + late * 0.05 + r() * 0.1);
