@@ -21,7 +21,7 @@ const routes = [
       <p class="quiet">InteractUp counts {reach.members} members.</p>
     </div>
   </section>
-  <Floor client:visible />
+  <Floor client:visible={{ rootMargin: '400px' }} />
   <section class="band rule-top" aria-labelledby="routes-title">
     <h2 id="routes-title">{copy.home.routesTitle}</h2>
     <ul class="routes">
