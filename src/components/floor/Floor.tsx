@@ -21,11 +21,12 @@ export default function Floor() {
   const [still, setStill] = useState(false);
   const [tight, setTight] = useState(false);
   const [settled, setSettled] = useState(true);
+  // False until the layout is chosen. Reading the scroll position before that would land on a wrong argument.
+  const [ready, setReady] = useState(false);
   // Open means not pinned: every argument is listed and the buttons move the crowd.
   const open = still || tight;
   const wasOpen = useRef(open);
 
-  // Settled before anything reads the scroll position, so the first reading uses the right layout.
   useLayoutEffect(() => {
     const q = matchMedia('(prefers-reduced-motion: reduce)');
     const read = () => setStill(q.matches);
@@ -47,6 +48,7 @@ export default function Floor() {
       setTight(short);
     };
     measure();
+    setReady(true);
     const sizes = new ResizeObserver(measure);
     sizes.observe(el);
     sizes.observe(el.querySelector('h2')!);
@@ -73,6 +75,7 @@ export default function Floor() {
   }, [still]);
 
   useEffect(() => {
+    if (!ready) return;
     const el = track.current!;
     let queued = 0, size = '', hold = 0;
     const read = () => {
@@ -99,7 +102,7 @@ export default function Floor() {
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
     return () => { cancelAnimationFrame(queued); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); };
-  }, [open]);
+  }, [open, ready]);
 
   useEffect(() => { room.current?.setStep(step); }, [step, still]);
 
