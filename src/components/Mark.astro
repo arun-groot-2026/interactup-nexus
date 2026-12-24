@@ -1,0 +1,10 @@
+---
+interface Props { size?: number }
+const { size = 40 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="miter" aria-hidden="true">
+  <path d="M28 9.5A11 9.5 0 1 1 37 28l3.5 5-8-3" />
+  <path d="M21 6C12.7 6 6 11.6 6 18.5c0 3.7 2 7 5 9.3L9.500 34l7-3.600c1.400.4 2.900.6 4.500.6 8.300 0 15-5.600 15-12.500S29.300 6 21 6Z" fill="var(--mark-fill, var(--page))" />
+  <g fill="currentColor" stroke="none"><circle cx="14.500" cy="18.500" r="1.900" /><circle cx="21" cy="18.500" r="1.900" /><circle cx="27.500" cy="18.500" r="1.900" /></g>
+  <path d="M13 38h16M21 38v7M15 45h12" />
+</svg>

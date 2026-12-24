@@ -1,0 +1,58 @@
+/* Yellow and green mean FOR and AGAINST. Never use them as decoration. */
+:root {
+  --for: #ffc629;
+  --against: #0e4b3c;
+  --on-against: #ffffff;
+  --page: #edf1ef;
+  --ink: #17211b;
+  --quiet: #4a5750;
+  --rule: #b4beb8;
+  --bell: #b3261e; /* recording and the bell, on --page only */
+  --gutter: clamp(1.125rem, 4vw, 4rem);
+  --control: 150ms;
+  --turn: 700ms;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--page); color: var(--ink); font-family: 'Anek Latin Variable', 'Anek Latin', system-ui, sans-serif; font-size: 1.125rem; line-height: 1.5; }
+h1, h2, h3 { line-height: 1.08; font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 6.5vw, 5.25rem); font-stretch: 88%; letter-spacing: -0.015em; }
+h2 { font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-stretch: 92%; }
+h3 { font-size: 1.375rem; }
+p { max-width: 62ch; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+img, video, svg { max-width: 100%; }
+main:focus { outline: none; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: var(--gutter); top: 0.5rem; z-index: 10; background: var(--ink); color: var(--page); padding: 0.6rem 1rem; }
+
+/* Section on a 12-column grid. Place children left or right of the centre line. */
+.band { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(0.75rem, 2vw, 1.5rem); padding: clamp(2.5rem, 7vw, 6rem) var(--gutter); }
+.band > * { grid-column: 1 / -1; }
+@media (min-width: 800px) {
+  .band > .left { grid-column: 1 / span 5; }
+  .band > .right { grid-column: 7 / span 6; }
+}
+.rule-top { border-top: 1px solid var(--rule); }
+
+/* One solid button per view. Other actions are links. */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0.6rem 1.4rem; border: 2px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--page); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; transition: background var(--control), color var(--control); }
+.button:hover { background: transparent; color: var(--ink); }
+.button.plain { background: transparent; color: var(--ink); }
+.button.plain:hover { background: var(--ink); color: var(--page); }
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
+input:not([type='radio'], [type='checkbox'], [type='range']), select, textarea { width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; border: 1px solid var(--ink); background: #fff; }
+label { font-weight: 600; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 0.8rem 1rem 0.8rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.quiet { color: var(--quiet); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

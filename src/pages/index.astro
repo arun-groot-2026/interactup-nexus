@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Round from '../components/home/Round';
+import Floor from '../components/floor/Floor';
+import { copy } from '../data/copy';
+---
+<Base title="InteractUp: speak, debate, lead" description="Argue one side for thirty seconds. Then the bell rings and you argue the other. Free speaking practice and programmes from InteractUp.">
+  <Round client:load />
+  <section class="band rule-top"><h2 class="left">{copy.home.whatTitle}</h2><p class="right">{copy.home.whatBody}</p></section>
+  <Floor client:visible />
+</Base>

@@ -1,0 +1,24 @@
+---
+import { links } from '../data/site';
+import { whatsapp } from '../lib/links';
+---
+<footer class="site-footer">
+  <div>
+    <h2>Talk to InteractUp</h2>
+    <p><a href={whatsapp('Hi InteractUp, I have a question.')}>Message the team on WhatsApp</a></p>
+    <p><a href={links.linkedin}>LinkedIn</a>, <a href={links.instagram}>Instagram</a></p>
+  </div>
+  <div>
+    <h2>Already with us?</h2>
+    <p><a href={links.certificateCheck}>Check a certificate</a></p>
+    <p><a href={links.memberLogin}>Member login</a></p>
+  </div>
+  <p class="note">This is a redesign made for the InteractUp Nexus hackathon, not the official site. That one is at <a href={links.officialSite}>interactup.in</a>.</p>
+</footer>
+<style>
+  .site-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem var(--gutter); padding: 3rem var(--gutter); border-top: 1px solid var(--rule); }
+  h2 { font-size: 1.125rem; margin-bottom: 0.5rem; }
+  p a { display: inline-block; padding-block: 0.3rem; }
+  .note { grid-column: 1 / -1; max-width: 60ch; }
+  @media (max-width: 640px) { .site-footer { grid-template-columns: 1fr; } }
+</style>

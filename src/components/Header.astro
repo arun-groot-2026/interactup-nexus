@@ -1,0 +1,32 @@
+---
+import Mark from './Mark.astro';
+import { to } from '../lib/links';
+import { links } from '../data/site';
+const items = [
+  { href: to('/'), label: 'Take a side' },
+  { href: to('/programmes/'), label: 'Programmes' },
+  { href: to('/partner/'), label: 'Partner' },
+];
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="site-header">
+  <a class="brand" href={to('/')} aria-label="InteractUp, home"><Mark size={38} /><span>InteractUp</span></a>
+  <nav aria-label="Main">
+    {items.map((i) => <a href={i.href} aria-current={here === i.href ? 'page' : undefined}>{i.label}</a>)}
+  </nav>
+  <a class="join" href={links.community}>Join on WhatsApp</a>
+</header>
+<style>
+  .site-header { display: flex; align-items: center; gap: 1rem 2.5rem; padding: 0.75rem var(--gutter); border-bottom: 1px solid var(--rule); background: var(--page); }
+  .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.25rem; text-decoration: none; }
+  nav { display: flex; gap: 0.25rem 1.75rem; }
+  nav a, .join { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  nav a:hover, .join:hover { text-decoration: underline; }
+  nav a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; }
+  .join { margin-left: auto; font-weight: 600; }
+  @media (max-width: 640px) {
+    .site-header { flex-wrap: wrap; padding-bottom: 0.25rem; row-gap: 0; }
+    nav { order: 3; width: 100%; justify-content: space-between; }
+    .join { font-size: 0.95rem; }
+  }
+</style>
