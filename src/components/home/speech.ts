@@ -32,15 +32,22 @@ export const speakingTime = (segments: Segment[]) => segments.reduce((sum, s) =>
 
 export const firstWord = (segments: Segment[]) => segments[0]?.start ?? null;
 
-/** Longest silence after the first word, including one that runs to the end. Null when nothing was said. */
-export function longestPause(segments: Segment[], duration: number): number | null {
+/** Longest silence between two stretches of speech. Silence before the first or after the last does not count. Null when nothing was said. */
+export function longestPause(segments: Segment[]): number | null {
   if (!segments.length) return null;
-  return Math.max(...segments.map((s, i) => (segments[i + 1]?.start ?? duration) - s.end), 0);
+  return Math.max(0, ...segments.slice(1).map((s, i) => s.start - segments[i].end));
 }
+
+/**
+ * True when speech was already running as the ignored time after the bell ended, give or take a breath.
+ * The real start is then unknown, so it must not be reported as a number.
+ */
+export const tooFastToTime = (segments: Segment[], ignoredUntil: number, breath = 0.3) =>
+  ignoredUntil > 0 && segments.length > 0 && segments[0].start <= ignoredUntil + breath;
 
 export function measure(samples: Sample[], duration: number, options?: Parameters<typeof toSegments>[2]): SideResult {
   const segments = toSegments(samples, duration, options);
-  return { segments, speaking: speakingTime(segments), longestPause: longestPause(segments, duration), firstWord: firstWord(segments) };
+  return { segments, speaking: speakingTime(segments), longestPause: longestPause(segments), firstWord: firstWord(segments) };
 }
 
 /** "2.8 seconds", "1 second" */

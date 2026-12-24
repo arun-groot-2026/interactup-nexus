@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { firstWord, longestPause, measure, seconds, speechThreshold, toSegments } from '../../src/components/home/speech';
+import { firstWord, longestPause, measure, seconds, speechThreshold, tooFastToTime, toSegments } from '../../src/components/home/speech';
 
 /** Samples every 0.1s, on inside the given ranges. */
 const talk = (duration: number, ...ranges: [number, number][]) =>
@@ -38,7 +38,18 @@ describe('measures', () => {
     expect(r.firstWord).toBeCloseTo(2);
     expect(r.longestPause).toBeCloseTo(3);
   });
-  test('counts trailing silence as a pause', () => expect(longestPause([{ start: 0, end: 2 }], 10)).toBe(8));
+  test('silence before the first word and after the last is not a pause', () => {
+    expect(longestPause([{ start: 3, end: 4 }])).toBe(0);
+    expect(measure(talk(30, [1, 3], [4, 6]), 30).longestPause).toBeCloseTo(1);
+  });
+  test('talking straight through the bell gives no number', () => {
+    const after = (...ranges: [number, number][]) => tooFastToTime(measure(talk(5, ...ranges), 5, { ignoreBefore: 0.6 }).segments, 0.6);
+    expect(after([0, 3])).toBe(true);
+    expect(after([0, 0.6], [0.8, 3])).toBe(true); // a breath as the ignored time ends
+    expect(after([1.4, 3])).toBe(false);
+    expect(after()).toBe(false);
+    expect(tooFastToTime([{ start: 0.2, end: 1 }], 0)).toBe(false); // hold-to-talk ignores nothing
+  });
   test('no speech at all', () => expect(measure(talk(5), 5)).toEqual({ segments: [], speaking: 0, longestPause: null, firstWord: null }));
   test('wording', () => {
     expect(seconds(2.84)).toBe('2.8 seconds');

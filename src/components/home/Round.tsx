@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { copy } from '../../data/copy';
 import { links } from '../../data/site';
 import { to } from '../../lib/links';
-import { measure, seconds, speechThreshold, type Sample, type SideResult } from './speech';
+import { measure, seconds, speechThreshold, tooFastToTime, type Sample, type SideResult } from './speech';
 import './round.css';
 
 type Side = 'for' | 'against';
@@ -30,6 +30,12 @@ const BELL_WORD = 1.8;
 const other = (side: Side): Side => (side === 'for' ? 'against' : 'for');
 const sideName = (side: Side) => (side === 'for' ? copy.home.chooseFor : copy.home.chooseAgainst);
 const speakLine = (side: Side) => (side === 'for' ? copy.round.speakFor : copy.round.speakAgainst);
+
+/** One way in for a visitor who is stuck. Tied to copy.home.motion: change them together. */
+const prompts: Record<Side, string> = {
+  for: 'Stuck? Talk about the friend who always says “I’ll get the next one”.',
+  against: 'Stuck? Talk about the person who only ordered a lime soda.',
+};
 
 function ring(ctx: AudioContext) {
   [880, 1320].forEach((frequency, i) => {
@@ -329,6 +335,7 @@ export default function Round() {
         <div className={`face ${side} ${half ? 'back' : 'front'}`} aria-hidden={!showing}>
           <p className="now">{sideName(side)}</p>
           <p className="line">{line}</p>
+          <p className="prompt">{prompts[side]}</p>
           <p className="count">{half && bell ? 'Bell' : left}</p>
           <canvas ref={half ? trace1 : trace0} aria-hidden="true" />
         </div>
@@ -376,11 +383,13 @@ function ResultView({ result, heading, again }: { result: Result; heading: React
   const silent = sides.every((s) => s.firstWord === null);
   const change = sides[1].firstWord;
   const pauses = sides.flatMap((s) => s.longestPause ?? []);
-  const headline = silent ? copy.round.resultNoSpeech
-    : change === null ? 'You stayed quiet after the bell.'
+  const byHand = mode === 'hold';
+  const headline = silent ? (byHand ? 'Nothing to time yet. Hold the button or the space bar while you talk.' : copy.round.resultNoSpeech)
+    : change === null ? (byHand ? 'Nothing timed after the bell.' : 'We heard nothing after the bell.')
+    : !byHand && tooFastToTime(sides[1].segments, BELL_DEAF) ? 'You changed sides too fast for us to time.'
     : change < 0.05 ? 'You changed sides on the bell.'
     : `You took ${seconds(change)} to change sides.`;
-  const say = (s: SideResult) => (s.segments.length ? seconds(s.speaking) : 'nothing heard');
+  const say = (s: SideResult) => (s.segments.length ? seconds(s.speaking) : byHand ? 'nothing timed' : 'nothing heard');
   return (
     <section className="round result" aria-labelledby="result-title">
       <h1>{copy.home.motion}</h1>
@@ -411,7 +420,7 @@ function ResultView({ result, heading, again }: { result: Result; heading: React
             <button type="button" className={silent ? 'button' : 'button plain'} onClick={again}>{copy.round.again}</button>
           </div>
           <p><a className="more" href={to('/programmes/')}>See the programmes</a></p>
-          <p className="quiet">{mode === 'hold' ? 'Timed by you: these are the moments you held the button.' : 'Timed by your microphone. A noisy room skews these numbers.'}</p>
+          <p className="quiet">{byHand ? 'Timed by you: these are the moments you held the button.' : 'Timed by your microphone. A noisy room skews these numbers.'}</p>
         </div>
       </div>
     </section>
