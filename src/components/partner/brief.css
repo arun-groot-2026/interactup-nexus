@@ -1,0 +1,42 @@
+.brief .field, .estimate .field { margin-bottom: 1.5rem; }
+.brief label, .brief legend, .estimate label, .estimate legend { display: block; margin-bottom: 0.4rem; padding: 0; font-weight: 600; }
+.brief .short, .estimate .short { width: 9rem; }
+.brief [role='status']:empty { display: none; }
+.brief :disabled, .estimate :disabled { opacity: 1; }
+
+/* The two halves meet on the centre line. */
+.brief-sides { display: grid; grid-template-columns: 1fr 1fr; border-block: 2px solid var(--ink); }
+.brief-sides label { position: relative; margin: 0; cursor: pointer; }
+.brief-sides label + label { border-left: 2px solid var(--ink); }
+.brief-sides input, .brief-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.brief-sides span { display: flex; align-items: center; height: 100%; min-height: 72px; padding: 0.75rem 1.25rem; font-size: clamp(1.125rem, 2.2vw, 1.75rem); line-height: 1.15; }
+.brief-sides label:hover span, .brief-options label:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
+.brief-sides input:checked + span, .brief-options input:checked + span { background: var(--ink); color: var(--page); }
+.brief-sides input:focus-visible + span, .brief-options input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.brief-sides label:focus-within, .brief-options label:focus-within { z-index: 1; }
+
+.brief-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.brief-options legend { float: left; width: 100%; }
+.brief-options label { position: relative; margin: 0; font-weight: 500; }
+.brief-options span { display: flex; align-items: center; justify-content: center; min-height: 48px; min-width: 44px; padding: 0.4rem 0.9rem; border: 1px solid var(--ink); }
+.brief-options input[type='checkbox'] + span::before { content: ''; width: 0.8rem; height: 0.8rem; margin-right: 0.6rem; border: 2px solid currentColor; }
+.brief-options input[type='checkbox']:checked + span::before { background: currentColor; }
+.estimate .days { gap: 0.25rem; }
+.estimate .days span { padding-inline: 0; }
+
+.brief-body { display: grid; gap: 1rem; padding-top: 2.5rem; }
+.brief-message textarea { display: block; min-height: 13rem; padding: 1rem 1.1rem; field-sizing: content; resize: vertical; font-size: 1.25rem; line-height: 1.45; border-width: 2px; }
+.brief-message > * + * { margin-top: 0.75rem; }
+.brief-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; }
+.brief-link { min-height: 44px; padding: 0; border: 0; background: none; text-align: left; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+.brief-link:hover { text-decoration-thickness: 2px; }
+
+.estimate h3 { margin-bottom: 1.25rem; }
+.estimate output { display: block; min-height: 6.5rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.estimate output strong { display: block; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; font-stretch: 88%; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 800px) {
+  .brief-body { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(0.75rem, 2vw, 1.5rem); }
+  .brief-form { grid-column: 1 / span 5; }
+  .brief-message { grid-column: 7 / span 6; align-self: start; position: sticky; top: 1.5rem; }
+}
