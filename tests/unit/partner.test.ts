@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { collegeMessage, companyMessage, estimate, limits, readStudents, routeFrom, rupees, tidy, wellFormed } from '../../src/components/partner/message';
+import { collegeMessage, companyMessage, estimate, lengthNote, limits, readStudents, routeFrom, rupees, tidy, wellFormed } from '../../src/components/partner/message';
 import { whatsapp } from '../../src/lib/links';
 import { cities, projectTracks } from '../../src/data/site';
 
@@ -80,6 +80,17 @@ describe('estimate', () => {
       expect(estimate(count, 2)).toBeNull();
       expect(collegeMessage({ ...college, students: bad })).toBe(collegeMessage(college));
     }
+  });
+  test('the estimator minimum is named', () => {
+    for (const low of ['0', '19']) expect(readStudents(low, 20)).toEqual({ count: null, problem: 'Enter at least 20 students.' });
+    expect(readStudents('20', 20).count).toBe(20);
+    expect(readStudents('0').problem).toBe('Enter at least 1 student.');
+  });
+  test('message length note', () => {
+    expect(lengthNote(limits.message - 1)).toBe('');
+    expect(lengthNote(limits.message)).toContain('reached the 1,500 character limit');
+    expect(lengthNote(limits.message + 1)).toContain('This is 1 character over');
+    expect(lengthNote(limits.message + 2)).toContain('This is 2 characters over');
   });
   test('over the limit names the limit', () => {
     for (const big of ['1,00,000', '100,000', '100000', '9'.repeat(400)]) {

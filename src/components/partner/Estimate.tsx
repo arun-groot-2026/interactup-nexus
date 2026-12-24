@@ -11,7 +11,7 @@ export default function Estimate() {
   const [days, setDays] = useState(immersion.minDays);
   const [ready, setReady] = useState(false); // typing before the script is live would be lost
   useEffect(() => setReady(true), []);
-  const { count: students, problem } = readStudents(text);
+  const { count: students, problem } = readStudents(text, immersion.minStudents);
   const total = estimate(students, days);
   return (
     <div className="estimate">
