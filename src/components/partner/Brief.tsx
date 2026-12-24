@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { copy } from '../../data/copy';
 import { cities, immersion, projectTracks } from '../../data/site';
 import { whatsapp } from '../../lib/links';
-import { collegeMessage, companyMessage, limits, months, openMessage, readStudents, routeFrom, wellFormed, type College, type Company, type Route } from './message';
+import { collegeMessage, companyMessage, lengthNote, limits, months, openMessage, readStudents, routeFrom, wellFormed, type College, type Company, type Route } from './message';
 import './brief.css';
 
 const t = copy.partner;
@@ -54,9 +54,7 @@ export default function Brief() {
   const sendable = !empty && over <= 0;
   const held = empty
     ? 'The message is empty. Write something, or go back to your answers.'
-    : over > 0
-      ? `This is ${over.toLocaleString('en-IN')} characters over the ${limits.message.toLocaleString('en-IN')} limit. Shorten it to open WhatsApp. Nothing you typed has been cut.`
-      : over === 0 ? `You have reached the ${limits.message.toLocaleString('en-IN')} character limit.` : '';
+    : lengthNote(message.length);
   useEffect(() => setCopied(''), [message]);
 
   const { count: students, problem } = readStudents(college.students);

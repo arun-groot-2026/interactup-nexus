@@ -28,19 +28,27 @@ const group = (n: number) => n.toLocaleString('en-IN');
 export type Count = { count: number | null; problem: string };
 
 /** Reads the whole text or nothing: plain digits, or commas grouped the Indian (1,00,000) or Western (100,000) way. */
-export function readStudents(text: string): Count {
+export function readStudents(text: string, min = 1): Count {
   const typed = text.trim();
   if (!typed) return { count: null, problem: '' };
   const grouped = /^(\d+|\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})*,\d{3})$/.test(typed);
   if (!grouped) return { count: null, problem: 'Enter one whole number in digits, like 60 or 1,200.' };
   const count = Number(typed.replaceAll(',', ''));
-  if (count < 1) return { count: null, problem: 'Enter at least 1 student.' };
+  if (count < min) return { count: null, problem: `Enter at least ${min} ${min === 1 ? 'student' : 'students'}.` };
   if (count > limits.students) return { count: null, problem: `This form counts up to ${group(limits.students)} students. For a bigger group, write the number in your message.` };
   return { count, problem: '' };
 }
 
 const list = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
+/** What to tell someone whose message is at or over the limit. */
+export function lengthNote(length: number): string {
+  const over = length - limits.message;
+  if (over < 0) return '';
+  if (over === 0) return `You have reached the ${group(limits.message)} character limit.`;
+  return `This is ${group(over)} ${over === 1 ? 'character' : 'characters'} over the ${group(limits.message)} limit. Shorten it to open WhatsApp. Nothing you typed has been cut.`;
+}
 
 const wants: Record<Want, string> = {
   '': 'We would like to work with you.',
