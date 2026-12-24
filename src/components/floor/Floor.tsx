@@ -25,7 +25,8 @@ export default function Floor() {
   const open = still || tight;
   const wasOpen = useRef(open);
 
-  useEffect(() => {
+  // Settled before anything reads the scroll position, so the first reading uses the right layout.
+  useLayoutEffect(() => {
     const q = matchMedia('(prefers-reduced-motion: reduce)');
     const read = () => setStill(q.matches);
     read();
