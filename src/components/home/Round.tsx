@@ -401,7 +401,7 @@ function ResultView({ result, heading, again }: { result: Result; heading: React
             {sides.every((s) => s.segments.length) && <p className="lead">{copy.round.resultTitle}</p>}
             <dl>
               {sides.map((s, i) => <div key={order[i]}><dt>Speaking {order[i]}</dt><dd>{say(s)}</dd></div>)}
-              <div><dt>Longest pause</dt><dd>{seconds(Math.max(...pauses))}</dd></div>
+              <div><dt>Longest pause</dt><dd>{Math.max(...pauses) < 0.3 ? 'none' : seconds(Math.max(...pauses))}</dd></div>
             </dl>
           </div>
         )}
