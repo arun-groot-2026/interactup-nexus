@@ -45,10 +45,10 @@ export const programmes: Programme[] = [
   { id: 'nutrients', name: 'Mind Nutrients', what: 'Six or seven people each study a hard topic, then teach it in ten minutes.', detail: 'Invite only. Topics run from valuation to AI tools.', helps: ['learn', 'experience'], cost: 'Free', action: { label: 'Apply for an invite', href: form('HPDf9FKAobU9k91t7') } },
   { id: 'inspire', name: 'InspireTalk', what: 'Founders and senior leaders speak and take questions.', helps: ['learn', 'experience'], cost: 'Free', action: { label: 'Hear about the next talk', href: links.community } },
   { id: 'startup', name: 'Start-Up group', what: 'Founders looking for co-founders, funding events and a place to pitch.', helps: ['idea', 'people'], cost: 'Free', action: { label: 'Message the group', href: wa("Hi! I'm interested in joining the InteractUp Start-Up Group.") } },
-  { id: 'blueprint', name: 'Blueprint Syndicate', what: 'Work out a business model with other builders and test it.', helps: ['idea', 'learn'], cost: 'Free', action: { label: 'Submit your idea', href: form('HYiU5XBBmQqhFTzx6') } },
+  { id: 'blueprint', name: 'Blueprint Syndicate', what: 'Work out a business model with other builders and test it.', helps: ['idea', 'learn'], cost: 'Free', action: { label: 'Send your idea', href: wa('Hi InteractUp, I have a business idea and would like to join Blueprint Syndicate.') } },
   { id: 'international', name: 'InteractUp International', what: 'A monthly online meet with delegates from other countries.', helps: ['people', 'learn'], cost: 'Free', action: { label: 'Ask for the next date', href: wa('Hi InteractUp, when is the next InteractUp International meet?') } },
   { id: 'social', name: 'InteractUp Social', what: 'Volunteering with schools and local communities.', helps: ['people', 'experience'], cost: 'Free', action: { label: 'Volunteer', href: links.community } },
-  { id: 'linkedin', name: 'LinkedIn branding', what: 'Structured help with your profile, posts and CV.', helps: ['experience', 'learn'], cost: 'Paid, ₹2,500', action: { label: 'See the programme', href: 'https://lnkd.in/dD9iUi76' } },
+  { id: 'linkedin', name: 'LinkedIn branding', what: 'Structured help with your profile, posts and CV.', helps: ['experience', 'learn'], cost: 'Paid, ₹2,500', action: { label: 'See the programme', href: form('u7ybJGzvtaaZyimN9') } },
 ];
 
 export const cities = ['Delhi NCR', 'Mumbai', 'Bengaluru', 'Pune', 'Kolkata'];
