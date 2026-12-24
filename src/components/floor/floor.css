@@ -1,0 +1,54 @@
+.floor { position: relative; height: 480vh; height: 480svh; }
+.floor-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; padding: clamp(0.75rem, 2.6vh, 1.75rem) 0 0.75rem; column-gap: 0; }
+.floor-stage > * { margin-inline: var(--gutter); min-width: 0; }
+.floor-stage > .floor-room { margin-inline: 0; position: relative; min-height: 0; }
+.floor-room canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; touch-action: pan-y; }
+.floor [hidden] { display: block; visibility: hidden; }
+.floor-said, .floor-end { font-weight: 600; font-stretch: 92%; line-height: 1.2; text-wrap: balance; }
+.floor-said[data-now='false'] { color: var(--quiet); font-weight: 400; }
+.floor-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.floor-list li + li { margin-top: 0.5rem; }
+.floor-hint { font-size: 1rem; line-height: 1.3; }
+.floor-steps { display: flex; gap: 0.5rem; }
+.floor-steps button { min-width: 48px; min-height: 48px; padding: 0 0.9rem; border: 2px solid var(--ink); background: var(--page); font-weight: 600; cursor: pointer; }
+.floor-steps .floor-for-key { background: var(--for); }
+.floor-steps .floor-against-key { background: var(--against); color: var(--on-against); outline-color: var(--ink); }
+.floor-steps button[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.25em; }
+
+/* Portrait: the line lies across the screen. FOR speaks from above it, AGAINST from below. */
+.floor-stage { grid-template: 'title' auto 'for' minmax(4.4rem, auto) 'room' minmax(0, 1fr) 'against' minmax(4.4rem, auto) 'steps' auto 'hint' auto / minmax(0, 1fr); row-gap: 0.5rem; }
+.floor-stage h2 { grid-area: title; font-size: clamp(1.5rem, 6.4vw, 2.2rem); }
+.floor-for { grid-area: for; align-self: end; }
+.floor-against { grid-area: against; }
+.floor-end { grid-area: for; align-self: end; }
+.floor-said, .floor-end { font-size: 1.1875rem; }
+.floor-room { grid-area: room; }
+.floor-steps { grid-area: steps; }
+.floor-hint { grid-area: hint; }
+
+@media (min-width: 700px), (orientation: landscape) {
+  .floor-stage { grid-template: 'title title' auto 'for against' minmax(4.5rem, auto) 'room room' minmax(0, 1fr) 'steps hint' auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 0.75rem; }
+  .floor-stage h2 { font-size: clamp(1.5rem, 3vw, 2.6rem); }
+  .floor-said { font-size: clamp(1.125rem, 2vw, 1.75rem); max-width: 26ch; align-self: start; }
+  .floor-against { margin-left: clamp(1rem, 2vw, 2rem); }
+  .floor-end { grid-area: 2 / 1 / 3 / -1; align-self: start; font-size: clamp(1.25rem, 2.6vw, 2.25rem); max-width: 40ch; }
+  .floor-hint { align-self: center; justify-self: end; margin-left: 1rem; }
+}
+
+/* No pinning. The arguments are an open list and the numbered buttons move the crowd. */
+@media (prefers-reduced-motion: reduce) {
+  .floor { height: auto; }
+  .floor-stage { position: relative; height: auto; padding-block: 2.5rem; row-gap: 1.25rem; grid-template: 'title' auto 'list' auto 'steps' auto 'room' min(70vh, 34rem) 'hint' auto / minmax(0, 1fr); }
+  .floor-said, .floor-end, .floor [hidden] { display: none; }
+  .floor-list { grid-area: list; position: static; width: auto; height: auto; overflow: visible; clip-path: none; padding-left: 1.4rem; }
+  .floor-list li[data-now='true'] { font-weight: 600; }
+  .floor-hint { justify-self: start; margin-left: var(--gutter); }
+}
+
+/* Without scripts nothing would be drawn, so only the arguments show. */
+@media (scripting: none) {
+  .floor { height: auto; }
+  .floor-stage { position: relative; height: auto; display: block; padding-block: 2.5rem; }
+  .floor-room, .floor-steps, .floor-said, .floor-end, .floor-hint, .floor [hidden] { display: none; }
+  .floor-list { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-top: 1.25rem; padding-left: 1.4rem; }
+}
