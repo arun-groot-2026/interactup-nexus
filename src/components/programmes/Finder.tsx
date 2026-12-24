@@ -20,7 +20,13 @@ export default function Finder({ all }: { all: string }) {
     const read = () => setChosen(readObstacle(location.search));
     read();
     addEventListener('popstate', read);
-    const frame = requestAnimationFrame(() => setAnimate(true));
+    const frame = requestAnimationFrame(() => {
+      setAnimate(true);
+      // Sorting changes the list height, so a link with both ?for= and #pitch has to land again.
+      if (readObstacle(location.search) && location.hash === '#pitch') {
+        document.getElementById('pitch')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
     return () => {
       removeEventListener('popstate', read);
       cancelAnimationFrame(frame);
