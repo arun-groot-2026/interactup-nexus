@@ -12,6 +12,8 @@ const wantOptions = [
   { id: 'competition', label: 'A competition' },
 ] as const;
 
+const full = (max: number) => `This line holds ${max} characters. Add the rest in your message.`;
+
 function Month({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const id = useId();
   return (
@@ -47,6 +49,14 @@ export default function Brief() {
 
   const built = route === 'college' ? collegeMessage(college) : route === 'company' ? companyMessage(company) : openMessage;
   const message = edited ?? built;
+  const empty = !message.trim();
+  const over = message.length - limits.message;
+  const sendable = !empty && over <= 0;
+  const held = empty
+    ? 'The message is empty. Write something, or go back to your answers.'
+    : over > 0
+      ? `This is ${over.toLocaleString('en-IN')} characters over the ${limits.message.toLocaleString('en-IN')} limit. Shorten it to open WhatsApp. Nothing you typed has been cut.`
+      : over === 0 ? `You have reached the ${limits.message.toLocaleString('en-IN')} character limit.` : '';
   useEffect(() => setCopied(''), [message]);
 
   const { count: students, problem } = readStudents(college.students);
@@ -73,17 +83,27 @@ export default function Brief() {
         <legend className="visually-hidden">Who are you?</legend>
         {(['college', 'company'] as const).map((r) => (
           <label key={r}>
-            <input type="radio" name={`${id}route`} checked={route === r} onChange={() => setRoute(r)} />
+            <input type="radio" name={`${id}route`} aria-describedby={route ? undefined : `${id}${r}`} checked={route === r} onChange={() => setRoute(r)} />
             <span>{r === 'college' ? t.collegeTab : t.companyTab}</span>
           </label>
         ))}
       </fieldset>
 
-      <div className="brief-body">
+      {!route && <>
+        <div className="brief-asks">
+          <p id={`${id}college`}>We ask what you want, your city, how many students and which month.</p>
+          <p id={`${id}company`}>We ask what kind of project, which cities, when, and what it should achieve.</p>
+        </div>
+        <div className="brief-skip">
+          <div><p>Or skip the questions and start with this:</p><p>“{openMessage}”</p></div>
+          <div><p><a href={whatsapp(openMessage)} target="_blank" rel="noopener noreferrer">{t.send}<span className="visually-hidden"> (opens a new tab)</span></a></p>
+          <p>{t.sendNote}</p></div>
+        </div>
+      </>}
+
+      {route && <div className="brief-body">
         <fieldset className="brief-form" disabled={!ready}>
           <legend className="visually-hidden">Your answers</legend>
-          {!route && <p>Pick a side to get your four questions. Every one is optional.</p>}
-
           {route === 'college' && <>
             <fieldset className="field brief-options">
               <legend>What do you want?</legend>
@@ -97,6 +117,7 @@ export default function Brief() {
             <div className="field">
               <label htmlFor={`${id}city`}>Which city is your college in?</label>
               <input id={`${id}city`} type="text" autoComplete="off" maxLength={limits.city} value={college.city} onChange={(e) => setCollege({ ...college, city: e.target.value })} />
+              <p role="status">{college.city.length >= limits.city && full(limits.city)}</p>
             </div>
             <div className="field">
               <label htmlFor={`${id}students`}>About how many students?</label>
@@ -127,25 +148,29 @@ export default function Brief() {
             <div className="field">
               <label htmlFor={`${id}goal`}>What should it achieve? One line is enough.</label>
               <input id={`${id}goal`} type="text" autoComplete="off" maxLength={limits.goal} value={company.goal} onChange={(e) => setCompany({ ...company, goal: e.target.value })} />
+              <p role="status">{company.goal.length >= limits.goal && full(limits.goal)}</p>
             </div>
           </>}
         </fieldset>
 
         <div className="brief-message">
           <label htmlFor={`${id}message`}>Your message. Change anything.</label>
-          <textarea ref={box} id={`${id}message`} rows={7} maxLength={limits.message} autoComplete="off" readOnly={!ready} value={message} onChange={(e) => setEdited(e.target.value)} />
+          <textarea ref={box} id={`${id}message`} rows={7} aria-describedby={`${id}held`} autoComplete="off" readOnly={!ready} value={message} onChange={(e) => setEdited(e.target.value)} />
+          <p id={`${id}held`} role="status">{held}</p>
           <div role="status">
             {edited !== null && <p>You changed the message, so your answers no longer update it.</p>}
           </div>
           {edited !== null && <button type="button" className="brief-link" onClick={() => { setEdited(null); box.current?.focus(); }}>Drop my changes and use my answers</button>}
           <div className="brief-actions">
-            <a className="button" href={whatsapp(wellFormed(message))} target="_blank" rel="noopener noreferrer">{t.send}<span className="visually-hidden"> (opens a new tab)</span></a>
-            <button type="button" className="brief-link" disabled={!ready} onClick={copyMessage}>Copy the message</button>
+            {sendable
+              ? <a className="button" href={whatsapp(wellFormed(message))} target="_blank" rel="noopener noreferrer">{t.send}<span className="visually-hidden"> (opens a new tab)</span></a>
+              : <a className="button" role="link" aria-disabled="true">{t.send}</a>}
+            <button type="button" className="brief-link" disabled={!ready || empty} onClick={copyMessage}>Copy the message</button>
           </div>
           <p role="status">{copied}</p>
           <p>{t.sendNote}</p>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

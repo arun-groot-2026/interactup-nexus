@@ -32,13 +32,13 @@ const plainCompany = whatsapp(companyMessage({ track: '', cities: [], month: '',
         <div class="left">
           <h2>{t.immersionTitle}</h2>
           <p class="body">{t.immersionBody}</p>
-          <dl>
+          <div class="facts"><dl>
             <dt>Where</dt><dd>{immersion.place}</dd>
             <dt>Length</dt><dd>{immersion.minDays} to {immersion.maxDays} days</dd>
             <dt>Group</dt><dd>{immersion.minStudents} students or more</dd>
             <dt>Price</dt><dd>From {rupees(immersion.ratePerStudentPerDay)} per student per day</dd>
             <dt>Covers</dt><dd>{immersion.covers.join(', ')}</dd>
-          </dl>
+          </dl></div>
           <p class="body">{immersion.highlight}</p>
           <p class="itinerary"><a href={immersion.page}>See the itinerary on interactup.in</a></p>
         </div>
@@ -52,12 +52,12 @@ const plainCompany = whatsapp(companyMessage({ track: '', cities: [], month: '',
 
     <section class="band rule-top for-company">
       <h2 id="tracks">{t.tracksTitle}</h2>
-      <table aria-labelledby="tracks">
-        <thead><tr><th scope="col">Project</th><th scope="col">The work</th><th scope="col">InteractUp says</th></tr></thead>
-        <tbody>
-          {projectTracks.map((p) => <tr><th scope="row">{p.name}</th><td>{p.what}</td><td>{p.status}</td></tr>)}
+      <div class="tracks"><table role="table" aria-labelledby="tracks">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">The work</th><th role="columnheader" scope="col">InteractUp says</th></tr></thead>
+        <tbody role="rowgroup">
+          {projectTracks.map((p) => <tr role="row"><th role="rowheader" scope="row">{p.name}</th><td role="cell">{p.what}</td><td role="cell" class="status">{p.status}</td></tr>)}
         </tbody>
-      </table>
+      </table></div>
       <p class="claim">“Done before” is InteractUp's own claim about its past work. “Open” is a project it offers but does not mark as done.</p>
     </section>
   </div>
@@ -75,6 +75,8 @@ const plainCompany = whatsapp(companyMessage({ track: '', cities: [], month: '',
   ul { padding-left: 1.2em; font-size: 1.25rem; }
   li + li { margin-top: 0.5rem; }
   table { margin-top: 2rem; }
+  .opening, .for-college, .for-company { overflow-wrap: break-word; }
+  .tracks, .facts { container-type: inline-size; }
   thead th { border-bottom: 2px solid var(--ink); }
   .claim { margin-top: 1.25rem; }
   [data-partner='company'] .for-college, [data-partner='college'] .for-company { display: none; }
@@ -82,8 +84,19 @@ const plainCompany = whatsapp(companyMessage({ track: '', cities: [], month: '',
   @media (max-width: 560px) {
     table { table-layout: fixed; font-size: 1rem; line-height: 1.35; }
     th, td { padding-right: 0.6rem; }
-    th:nth-child(1) { width: 34%; }
-    th:nth-child(3) { width: 25%; }
+    thead th:nth-child(1) { width: 32%; }
+    thead th:nth-child(3) { width: 28%; }
+  }
+  /* Enlarged text: one project per block. The roles in the markup keep it a table. */
+  @container (max-width: 14em) {
+    dl { display: block; }
+    dt { border-bottom: 0; padding-bottom: 0; }
+    dd { padding-top: 0; }
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tr { padding-block: 0.8rem; border-bottom: 1px solid var(--rule); }
+    tbody th, tbody td { width: auto; padding: 0; border: 0; }
+    .status::before { content: 'InteractUp says: '; }
   }
   @media (min-width: 800px) { h1 { max-width: 16ch; } thead th:first-child { width: 30%; } }
 </style>
