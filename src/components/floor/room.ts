@@ -1,5 +1,5 @@
 import { LAST, makeCrowd, placeAt, random, STUBBORN, type Place } from './crowd';
-import { drawPerson } from './figure';
+import { drawPerson, type Stance } from './figure';
 
 const SECONDS_PER_ARGUMENT = 4.6;
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -8,7 +8,7 @@ const smooth = (x: number) => { const k = clamp(x); return k * k * (3 - 2 * k); 
 export interface Room { setStep(step: number): void; destroy(): void }
 
 /** Draws the room and runs the only animation loop. The loop sleeps when everyone has settled or the room is off screen. */
-export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (settled: boolean) => void): Room {
+export function openRoom(canvas: HTMLCanvasElement, floor: HTMLCanvasElement, still: boolean, onSettle: (settled: boolean) => void): Room {
   const c = canvas.getContext('2d')!;
   const people = makeCrowd();
   const style = getComputedStyle(canvas);
@@ -17,7 +17,7 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
   const notice = new Float32Array(people.length);
   const greet = new Float32Array(people.length);
   const at = people.map(() => ({ x: 0, y: 0, h: 0 }));
-  let w = 0, h = 0, portrait = false, size = 80, ratio = 1;
+  let w = 0, h = 0, portrait = false, size = 80, ratio = 1, full = 1, brisk = 1;
   let t = 0, target = 0, way = 1;
   let grudge = 0, grudgeTo = 0;
   let pointer: { x: number; y: number } | null = null;
@@ -30,10 +30,9 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
     return { x: w / 2 + lineShift(y) + u * w * 0.478 * (0.87 + 0.13 * (y / h)), y };
   };
 
-  // The floor is painted once per resize into its own canvas.
-  const floor = document.createElement('canvas');
+  // The floor lies on its own canvas underneath and is painted once per resize.
   const paintFloor = (dpr: number) => {
-    floor.width = canvas.width; floor.height = canvas.height;
+    floor.width = Math.round(w * dpr); floor.height = Math.round(h * dpr);
     const g = floor.getContext('2d')!;
     g.scale(dpr, dpr);
     const r = random(5);
@@ -68,11 +67,19 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
     w = box.width; h = box.height;
     portrait = w < 700 && h > w * 0.7;
     size = portrait ? clamp(h * 0.135, 40, 62) : clamp(Math.min(h * 0.2, w * 0.085), 40, 112);
-    const dpr = ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    paintFloor(dpr);
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    full = Math.min(window.devicePixelRatio || 1, 2);
+    // Enough pixels for people on the move. Phones are small enough to stay sharp throughout.
+    brisk = Math.min(full, Math.max(1, Math.sqrt(1.15e6 / (w * h))));
+    paintFloor(full);
+    ratio = 0;
+    sharpen(t === target ? full : brisk);
     draw();
+  };
+  const sharpen = (to: number) => {
+    if (ratio === to || !w) return;
+    ratio = to;
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+    c.setTransform(ratio, 0, 0, ratio, 0, 0);
   };
 
   const placeOf = (i: number): Place => {
@@ -83,25 +90,27 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
     return { u: a.u + du * q, v: a.v + dv * q, du: going ? Math.sign(grudgeTo - grudge) : 0, dv: 0, walk: going ? Math.min(1, q * 7, (1 - q) * 7) : 0, dist: Math.sign(grudgeTo - grudge) * q * du, dither: 0 };
   };
 
-  // Most of the room is standing still, so each standing person is drawn once and reused until they turn.
+  // Every person is a paper cut-out. Standing people are redrawn only when they turn. Walkers slide smoothly but
+  // take a new pose about 15 times a second, a few of them each frame, like drawings on successive cels.
   const cutouts = people.map(() => ({ key: '', art: document.createElement('canvas') }));
-  const stand = (i: number, x: number, y: number, H: number, dx: number, headX: number) => {
-    const cut = cutouts[i], turn = Math.round(dx * 10) / 10, look = Math.round(headX * 6) / 6;
-    const W = Math.ceil(H * 0.8), T = Math.ceil(H * 1.2), foot = Math.ceil(H * 0.08);
-    const key = `${H.toFixed(1)} ${turn} ${look} ${ratio}`;
-    if (cut.key !== key) {
-      cut.key = key;
-      cut.art.width = W * ratio; cut.art.height = (T + foot) * ratio;
-      const g = cut.art.getContext('2d')!;
-      g.scale(ratio, ratio);
-      drawPerson(g, people[i], { x: W / 2, y: T, h: H, dx: turn, dy: 1 - Math.abs(turn) * 0.7, headX: look, headY: 1, phase: 0, walk: 0, boil: 0, wave: 0, raise: 0 });
+  const show = (i: number, key: string, s: Stance) => {
+    const cut = cutouts[i];
+    const W = Math.ceil(s.h * 1.24), T = Math.ceil(s.h * 1.2), foot = Math.ceil(s.h * 0.12);
+    const full = `${key} ${ratio}`;
+    if (cut.key !== full) {
+      cut.key = full;
+      const pw = Math.ceil(W * ratio), ph = Math.ceil((T + foot) * ratio), g = cut.art.getContext('2d')!;
+      if (cut.art.width !== pw || cut.art.height !== ph) { cut.art.width = pw; cut.art.height = ph; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pw, ph); g.setTransform(ratio, 0, 0, ratio, 0, 0);
+      drawPerson(g, people[i], { ...s, x: W / 2, y: T });
     }
-    c.drawImage(cut.art, x - W / 2, y - T, W, T + foot);
+    // Whole device pixels keep the ink sharp.
+    c.drawImage(cut.art, Math.round((s.x - W / 2) * ratio) / ratio, Math.round((s.y - T) * ratio) / ratio, cut.art.width / ratio, cut.art.height / ratio);
   };
 
   const draw = () => {
     if (!w) return;
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height); c.drawImage(floor, 0, 0); c.restore();
+    c.clearRect(0, 0, w, h);
     const places = people.map((_, i) => placeOf(i));
     const spots = places.map((q) => project(q.u, q.v));
     let sum = 0, walkers = 0;
@@ -133,8 +142,12 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
       // Offended first, then on the move.
       if (p.stubborn && grudge > 0 && grudge < 0.14) headX = Math.sin(grudge * 90) * 0.8;
       const hop = greet[i] > 0.55 ? Math.abs(Math.sin(greet[i] * 14)) * (greet[i] - 0.55) * H * 0.3 : 0;
-      if (k === 0 && n === 0 && !greet[i] && headY >= 0) { stand(i, s.x, s.y, H, dx, headX); continue; }
-      drawPerson(c, p, {
+      if (k === 0 && n === 0 && !greet[i] && headY >= 0) {
+        const turn = Math.round(dx * 10) / 10, face = Math.round(headX * 6) / 6;
+        show(i, `${H.toFixed(1)} ${turn} ${face}`, { x: s.x, y: s.y, h: H, dx: turn, dy: 1 - Math.abs(turn) * 0.7, headX: face, headY: 1, phase: 0, walk: 0, boil: 0, wave: 0, raise: 0 });
+        continue;
+      }
+      show(i, `cel ${Math.floor(clock * 15 + i * 0.37)}`, {
         x: s.x, y: s.y - hop, h: H, dx, dy, headX, headY, walk: k, boil, raise: n, wave: greet[i],
         phase: q.dist * (portrait ? h * 0.42 : w * 0.45) * reverse / (H * 0.155 * p.stride) + p.gazeLag * 6,
       });
@@ -149,10 +162,11 @@ export function openRoom(canvas: HTMLCanvasElement, still: boolean, onSettle: (s
     let busy = false;
     const gap = target - t;
     if (gap) {
+      sharpen(brisk);
       const move = dt / SECONDS_PER_ARGUMENT * Math.max(1, Math.abs(gap) * 1.7);
       way = Math.sign(gap);
       t = Math.abs(gap) <= move ? target : t + way * move;
-      if (t === target) { way = 1; onSettle(true); } else busy = true;
+      if (t === target) { way = 1; sharpen(full); onSettle(true); } else busy = true;
     }
     if (grudge !== grudgeTo) {
       const step = dt / 2.6, g = grudgeTo - grudge;

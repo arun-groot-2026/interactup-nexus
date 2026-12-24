@@ -13,6 +13,7 @@ export default function Floor() {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const ground = useRef<HTMLCanvasElement>(null);
   const room = useRef<Room | null>(null);
   /** The last progress through the pinned section, or null when the visitor is elsewhere on the page. */
   const place = useRef<number | null>(null);
@@ -59,11 +60,13 @@ export default function Floor() {
     if (place.current === null) return;
     const el = track.current!;
     const top = scrollY + el.getBoundingClientRect().top;
-    scrollTo({ top: open ? top : top + progressFor(step) * (el.offsetHeight - stage.current!.offsetHeight), behavior: 'instant' });
+    // In the open layout the buttons and the crowd are what the visitor was looking at.
+    const keys = el.querySelector('.floor-steps')!.getBoundingClientRect().top - el.getBoundingClientRect().top;
+    scrollTo({ top: open ? top + keys - 16 : top + progressFor(step) * (el.offsetHeight - stage.current!.offsetHeight), behavior: 'instant' });
   }, [open, step]);
 
   useEffect(() => {
-    const r = openRoom(canvas.current!, still, setSettled);
+    const r = openRoom(canvas.current!, ground.current!, still, setSettled);
     room.current = r;
     return () => r.destroy();
   }, [still]);
@@ -121,7 +124,7 @@ export default function Floor() {
           <ol>{points.map((a, i) => <li key={a.text} data-now={step === i + 1}><strong>{names[a.side]}:</strong> {a.text}</li>)}</ol>
           <p data-now={step === LAST}>{end}</p>
         </div>
-        <div className="floor-room" aria-hidden="true"><canvas ref={canvas} /></div>
+        <div className="floor-room" aria-hidden="true"><canvas ref={ground} /><canvas ref={canvas} className="floor-crowd" /></div>
         <div className="floor-steps" role="group" aria-label="Arguments">
           {points.map((a, i) => (
             <button key={a.text} type="button" className={`floor-${a.side}-key`} aria-current={step === i + 1 ? 'step' : undefined} onClick={() => go(i + 1)}>
