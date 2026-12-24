@@ -23,7 +23,8 @@ export const copy = {
   round: {
     calibrating: 'Quiet for one second, please. Listening to your room.',
     speakFor: 'Argue for it.',
-    bell: 'Bell. Now argue against it.',
+    speakAgainst: 'Argue against it.',
+    bell: 'Bell. Change sides.',
     holdHint: 'Hold while you talk',
     resultTitle: 'You just argued with yourself.',
     resultNoSpeech: "We didn't hear you. Move closer to the mic, or hold the button while you talk.",
