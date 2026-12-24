@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-// Playwright owns tests/e2e. Unit tests sit next to the code they cover.
+// Playwright owns tests/e2e. Unit tests live in src or tests/unit.
 export default defineConfig({
-  test: { include: ['src/**/*.test.{ts,tsx}'] },
+  test: { include: ['{src,tests/unit}/**/*.test.{ts,tsx}'] },
 });
