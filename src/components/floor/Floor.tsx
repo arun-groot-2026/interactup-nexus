@@ -57,7 +57,7 @@ export default function Floor() {
   useLayoutEffect(() => {
     if (wasOpen.current === open) return;
     wasOpen.current = open;
-    if (place.current === null) return;
+    if (place.current === null || step === 0) return;
     const el = track.current!;
     const top = scrollY + el.getBoundingClientRect().top;
     // In the open layout the buttons and the crowd are what the visitor was looking at.
@@ -76,6 +76,8 @@ export default function Floor() {
     let queued = 0, size = '', hold = 0;
     const read = () => {
       queued = 0;
+      // The layout has already changed and this reader belongs to the old one.
+      if (el.classList.contains('floor-open') !== open) return;
       const box = el.getBoundingClientRect();
       if (open) { place.current = box.top < innerHeight / 2 && box.bottom > innerHeight / 2 ? 0 : null; return; }
       const range = Math.max(1, el.offsetHeight - stage.current!.offsetHeight);
