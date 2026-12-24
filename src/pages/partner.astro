@@ -1,6 +1,102 @@
 ---
 import Base from '../layouts/Base.astro';
+import Brief from '../components/partner/Brief';
+import Estimate from '../components/partner/Estimate';
+import { copy } from '../data/copy';
+import { chapterBenefits, immersion, projectTracks } from '../data/site';
+import { whatsapp } from '../lib/links';
+import { collegeMessage, companyMessage, rupees } from '../components/partner/message';
+
+const t = copy.partner;
+const plainCollege = whatsapp(collegeMessage({ want: '', city: '', students: '', month: '' }));
+const plainCompany = whatsapp(companyMessage({ track: '', cities: [], month: '', goal: '' }));
 ---
 <Base title="Partner with InteractUp" description="Bring InteractUp to your campus, or put a student field team to work for your company.">
-  <section class="band"><h1>Work with us</h1></section>
+  <noscript>
+    <style is:inline>.needs-script { display: none !important; }</style>
+  </noscript>
+  <div data-partner="">
+    <section class="band opening">
+      <h1>{t.title}</h1>
+      <p class="lead needs-script">{t.lead}</p>
+      <noscript>
+        <p class="plain"><a href={plainCollege}>Message InteractUp on WhatsApp from a college</a></p>
+        <p class="plain"><a href={plainCompany}>Message InteractUp on WhatsApp from a company</a></p>
+        <p>{t.sendNote}</p>
+      </noscript>
+      <div class="needs-script builder"><Brief client:load /></div>
+    </section>
+
+    <div class="for-college">
+      <section class="band rule-top">
+        <div class="left">
+          <h2>{t.immersionTitle}</h2>
+          <p class="body">{t.immersionBody}</p>
+          <div class="facts"><dl>
+            <dt>Where</dt><dd>{immersion.place}</dd>
+            <dt>Length</dt><dd>{immersion.minDays} to {immersion.maxDays} days</dd>
+            <dt>Group</dt><dd>{immersion.minStudents} students or more</dd>
+            <dt>Price</dt><dd>From {rupees(immersion.ratePerStudentPerDay)} per student per day</dd>
+            <dt>Covers</dt><dd>{immersion.covers.join(', ')}</dd>
+          </dl></div>
+          <p class="body">{immersion.highlight}</p>
+          <p class="itinerary"><a href={immersion.page}>See the itinerary on interactup.in</a></p>
+        </div>
+        <div class="right needs-script"><Estimate client:load /></div>
+      </section>
+      <section class="band rule-top">
+        <h2 class="left">{t.chapterTitle}</h2>
+        <ul class="right">{chapterBenefits.map((b) => <li>{b}</li>)}</ul>
+      </section>
+    </div>
+
+    <section class="band rule-top for-company">
+      <h2 id="tracks">{t.tracksTitle}</h2>
+      <div class="tracks"><table role="table" aria-labelledby="tracks">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Project</th><th role="columnheader" scope="col">The work</th><th role="columnheader" scope="col">InteractUp says</th></tr></thead>
+        <tbody role="rowgroup">
+          {projectTracks.map((p) => <tr role="row"><th role="rowheader" scope="row">{p.name}</th><td role="cell">{p.what}</td><td role="cell" class="status">{p.status}</td></tr>)}
+        </tbody>
+      </table></div>
+      <p class="claim">“Done before” is InteractUp's own claim about its past work. “Open” is a project it offers but does not mark as done.</p>
+    </section>
+  </div>
 </Base>
+<style>
+  .opening { padding-top: clamp(2rem, 4vw, 3.5rem); }
+  .lead { margin-top: 1rem; font-size: 1.25rem; }
+  .builder { margin-top: 2rem; }
+  .plain { margin-top: 1rem; font-weight: 600; }
+  .plain a, .itinerary a { display: inline-block; padding-block: 0.6rem; }
+  .body { margin-top: 1rem; }
+  dl { display: grid; grid-template-columns: auto 1fr; margin-top: 1.5rem; border-top: 1px solid var(--rule); }
+  dt, dd { padding: 0.6rem 1.5rem 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  dt { font-weight: 600; }
+  ul { padding-left: 1.2em; font-size: 1.25rem; }
+  li + li { margin-top: 0.5rem; }
+  table { margin-top: 2rem; }
+  .opening, .for-college, .for-company { overflow-wrap: break-word; }
+  .tracks, .facts { container-type: inline-size; }
+  thead th { border-bottom: 2px solid var(--ink); }
+  .claim { margin-top: 1.25rem; }
+  [data-partner='company'] .for-college, [data-partner='college'] .for-company { display: none; }
+  @media (max-width: 799px) { .left + .right { margin-top: 2.5rem; } }
+  @media (max-width: 560px) {
+    table { table-layout: fixed; font-size: 1rem; line-height: 1.35; }
+    th, td { padding-right: 0.6rem; }
+    thead th:nth-child(1) { width: 32%; }
+    thead th:nth-child(3) { width: 28%; }
+  }
+  /* Enlarged text: one project per block. The roles in the markup keep it a table. */
+  @container (max-width: 14em) {
+    dl { display: block; }
+    dt { border-bottom: 0; padding-bottom: 0; }
+    dd { padding-top: 0; }
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tr { padding-block: 0.8rem; border-bottom: 1px solid var(--rule); }
+    tbody th, tbody td { width: auto; padding: 0; border: 0; }
+    .status::before { content: 'InteractUp says: '; }
+  }
+  @media (min-width: 800px) { h1 { max-width: 16ch; } thead th:first-child { width: 30%; } }
+</style>
