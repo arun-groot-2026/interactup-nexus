@@ -40,3 +40,4 @@
   .brief-form { grid-column: 1 / span 5; }
   .brief-message { grid-column: 7 / span 6; align-self: start; position: sticky; top: 1.5rem; }
 }
+.estimate output + p { margin-top: 0.75rem; }
