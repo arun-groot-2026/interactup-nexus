@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { copy } from '../../data/copy';
 import { cities, immersion, projectTracks } from '../../data/site';
 import { whatsapp } from '../../lib/links';
-import { collegeMessage, companyMessage, limits, months, openMessage, parseCount, routeFrom, wellFormed, type College, type Company, type Route } from './message';
+import { collegeMessage, companyMessage, limits, months, openMessage, readStudents, routeFrom, wellFormed, type College, type Company, type Route } from './message';
 import './brief.css';
 
 const t = copy.partner;
@@ -49,12 +49,10 @@ export default function Brief() {
   const message = edited ?? built;
   useEffect(() => setCopied(''), [message]);
 
-  const students = parseCount(college.students);
-  const studentNote = college.students.trim() && students === null
-    ? 'Use digits, like 60.'
-    : college.want === 'immersion' && students !== null && students < immersion.minStudents
+  const { count: students, problem } = readStudents(college.students);
+  const studentNote = problem || (college.want === 'immersion' && students !== null && students < immersion.minStudents
       ? `Immersions are for ${immersion.minStudents} students or more.`
-      : '';
+      : '');
 
   async function copyMessage() {
     try {
@@ -102,7 +100,7 @@ export default function Brief() {
             </div>
             <div className="field">
               <label htmlFor={`${id}students`}>About how many students?</label>
-              <input id={`${id}students`} className="short" type="text" inputMode="numeric" autoComplete="off" maxLength={limits.students} aria-describedby={`${id}note`} value={college.students} onChange={(e) => setCollege({ ...college, students: e.target.value })} />
+              <input id={`${id}students`} className="short" type="text" inputMode="numeric" autoComplete="off" aria-describedby={`${id}note`} value={college.students} onChange={(e) => setCollege({ ...college, students: e.target.value })} />
               <p id={`${id}note`} role="status">{studentNote}</p>
             </div>
             <Month label="Roughly which month?" value={college.month} onChange={(month) => setCollege({ ...college, month })} />

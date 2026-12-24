@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { collegeMessage, companyMessage, estimate, limits, parseCount, routeFrom, rupees, tidy, wellFormed } from '../../src/components/partner/message';
+import { collegeMessage, companyMessage, estimate, limits, readStudents, routeFrom, rupees, tidy, wellFormed } from '../../src/components/partner/message';
 import { whatsapp } from '../../src/lib/links';
 import { cities, projectTracks } from '../../src/data/site';
 
@@ -68,8 +68,23 @@ describe('estimate', () => {
     for (const [s, d] of [[19, 2], [20, 1], [20, 8], [20.5, 3], [20, NaN], [NaN, 3]]) expect(estimate(s, d)).toBeNull();
     expect(estimate(null, 3)).toBeNull();
   });
-  test('student counts', () => {
-    expect(parseCount('1,200')).toBe(1200);
-    for (const bad of ['', '0', '-5', '4.5', '1e3', 'forty', '123456', '२०']) expect(parseCount(bad)).toBeNull();
+  test('student counts are read whole, in Indian or Western grouping', () => {
+    for (const [text, n] of [['20', 20], [' 1200 ', 1200], ['1,200', 1200], ['10,000', 10000], ['99,999', 99999]] as const) expect(readStudents(text)).toEqual({ count: n, problem: '' });
+    expect(readStudents('  ')).toEqual({ count: null, problem: '' });
+  });
+  test('anything else gives a reason and no total', () => {
+    for (const bad of ['10,000.5', '20 30', '1,00,0', '1,0000', ',200', '1,,200', '12,34', '0', '-5', '4.5', '1e3', 'forty', '२०']) {
+      const { count, problem } = readStudents(bad);
+      expect(count, bad).toBeNull();
+      expect(problem, bad).not.toBe('');
+      expect(estimate(count, 2)).toBeNull();
+      expect(collegeMessage({ ...college, students: bad })).toBe(collegeMessage(college));
+    }
+  });
+  test('over the limit names the limit', () => {
+    for (const big of ['1,00,000', '100,000', '100000', '9'.repeat(400)]) {
+      expect(readStudents(big).count, big).toBeNull();
+      expect(readStudents(big).problem).toContain('up to 99,999 students');
+    }
   });
 });

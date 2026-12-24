@@ -5,7 +5,7 @@ export type Want = '' | 'chapter' | 'immersion' | 'competition';
 export type College = { want: Want; city: string; students: string; month: string };
 export type Company = { track: string; cities: string[]; month: string; goal: string };
 
-export const limits = { city: 60, goal: 200, students: 6, message: 800 };
+export const limits = { city: 60, goal: 200, students: 99999, message: 1500 };
 export const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** Reads ?for= from a query string. Anything other than the two known values means no choice yet. */
@@ -23,17 +23,24 @@ export function tidy(text: string, max: number): string {
   return chars.length > max ? `${chars.slice(0, max - 1).join('').trimEnd()}…` : chars.join('');
 }
 
-/** A whole number from 1 to 99,999, or null. Accepts grouping commas and spaces. */
-export function parseCount(text: string): number | null {
-  const digits = text.replace(/[,\s]/g, '');
-  if (!/^\d{1,5}$/.test(digits)) return null;
-  return Number(digits) || null;
+const group = (n: number) => n.toLocaleString('en-IN');
+
+export type Count = { count: number | null; problem: string };
+
+/** Reads the whole text or nothing: plain digits, or commas grouped the Indian (1,00,000) or Western (100,000) way. */
+export function readStudents(text: string): Count {
+  const typed = text.trim();
+  if (!typed) return { count: null, problem: '' };
+  const grouped = /^(\d+|\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})*,\d{3})$/.test(typed);
+  if (!grouped) return { count: null, problem: 'Enter one whole number in digits, like 60 or 1,200.' };
+  const count = Number(typed.replaceAll(',', ''));
+  if (count < 1) return { count: null, problem: 'Enter at least 1 student.' };
+  if (count > limits.students) return { count: null, problem: `This form counts up to ${group(limits.students)} students. For a bigger group, write the number in your message.` };
+  return { count, problem: '' };
 }
 
 const list = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-
-const group = (n: number) => n.toLocaleString('en-IN');
 
 const wants: Record<Want, string> = {
   '': 'We would like to work with you.',
@@ -44,7 +51,7 @@ const wants: Record<Want, string> = {
 
 export function collegeMessage(a: College): string {
   const city = tidy(a.city, limits.city);
-  const students = parseCount(a.students);
+  const students = readStudents(a.students).count;
   return [
     `Hi InteractUp, I am writing from a college${city && ` in ${city}`}.`,
     wants[a.want],

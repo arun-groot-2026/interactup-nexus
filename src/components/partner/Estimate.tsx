@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { immersion } from '../../data/site';
-import { estimate, limits, parseCount, rupees } from './message';
+import { estimate, readStudents, rupees } from './message';
 import './brief.css';
 
 const dayChoices = Array.from({ length: immersion.maxDays - immersion.minDays + 1 }, (_, i) => immersion.minDays + i);
@@ -11,14 +11,14 @@ export default function Estimate() {
   const [days, setDays] = useState(immersion.minDays);
   const [ready, setReady] = useState(false); // typing before the script is live would be lost
   useEffect(() => setReady(true), []);
-  const students = parseCount(text);
+  const { count: students, problem } = readStudents(text);
   const total = estimate(students, days);
   return (
     <div className="estimate">
       <h3>Work out a starting price</h3>
       <div className="field">
         <label htmlFor={`${id}s`}>Students, {immersion.minStudents} or more</label>
-        <input id={`${id}s`} className="short" type="text" disabled={!ready} inputMode="numeric" autoComplete="off" maxLength={limits.students} value={text} onChange={(e) => setText(e.target.value)} />
+        <input id={`${id}s`} className="short" type="text" disabled={!ready} inputMode="numeric" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} />
       </div>
       <fieldset className="field brief-options days" disabled={!ready}>
         <legend>Days</legend>
@@ -31,7 +31,7 @@ export default function Estimate() {
       </fieldset>
       <output htmlFor={`${id}s`}>
         {total === null || students === null
-          ? <span>Enter a whole number of students, {immersion.minStudents} or more.</span>
+          ? <span>{problem || `Immersions are for ${immersion.minStudents} students or more.`}</span>
           : <>
             <strong>{rupees(total)}</strong>
             <span>{students.toLocaleString('en-IN')} students for {days} days at {rupees(immersion.ratePerStudentPerDay)} a day each</span>
